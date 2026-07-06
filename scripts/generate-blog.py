@@ -166,6 +166,33 @@ page template.
 """
 
 
+RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504, 529}
+
+
+def _call_claude_with_retry(client: "anthropic.Anthropic", prompt: str, max_attempts: int = 5):
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return client.messages.create(
+                model="claude-sonnet-4-6",
+                max_tokens=8192,
+                messages=[{"role": "user", "content": prompt}]
+            )
+        except anthropic.APIStatusError as e:
+            if e.status_code not in RETRYABLE_STATUS_CODES or attempt == max_attempts:
+                raise
+            wait = min(60, 2 ** attempt)
+            print(f"  [claude] HTTP {e.status_code} on attempt {attempt}/{max_attempts}: {e}. "
+                  f"Retrying in {wait}s...")
+            time.sleep(wait)
+        except anthropic.APIConnectionError as e:
+            if attempt == max_attempts:
+                raise
+            wait = min(60, 2 ** attempt)
+            print(f"  [claude] connection error on attempt {attempt}/{max_attempts}: {e}. "
+                  f"Retrying in {wait}s...")
+            time.sleep(wait)
+
+
 def generate_post(audience: str, angle: str, intel: str, existing_posts: list[dict]) -> dict:
     client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from env
 
@@ -173,11 +200,7 @@ def generate_post(audience: str, angle: str, intel: str, existing_posts: list[di
 
     print(f"Calling Claude API for: [{audience}] / [{angle}]...")
 
-    message = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=8192,
-        messages=[{"role": "user", "content": prompt}]
-    )
+    message = _call_claude_with_retry(client, prompt)
 
     raw = message.content[0].text.strip()
 
