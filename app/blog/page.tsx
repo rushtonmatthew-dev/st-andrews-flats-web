@@ -11,6 +11,16 @@ export const metadata: Metadata = {
 
 const posts = [
   {
+    slug: "how-parents-can-help-child-find-flat-st-andrews",
+    title: "How to Help Your Child Find a Flat in St Andrews: A Parent's Step-by-Step Guide",
+    date: "December 2026",
+    tag: "Parents",
+    excerpt:
+      "A practical parent's guide to St Andrews student housing: the timeline, the budget, the scams to avoid, and how to help your child without taking over.",
+    cover_image: "",
+    cover_image_alt: "How to Help Your Child Find a Flat in St Andrews: A Parent's Step-by-Step Guide",
+  },
+  {
     slug: "commuting-students-st-andrews-legal-rights",
     title: "Commuting to St Andrews University: Your Legal Rights as a Student Renter",
     date: "June 2026",
@@ -197,15 +207,17 @@ export default function BlogPage() {
           className="featured-post grid grid-cols-2 rounded-[20px] overflow-hidden mb-8 group"
           style={{ background: "var(--white)", border: "1px solid var(--cream-dark)" }}
         >
-          <div className="relative" style={{ aspectRatio: "4/3" }}>
-            <Image
-              src={featured.cover_image}
-              alt={featured.cover_image_alt}
-              fill
-              className="object-cover"
-              sizes="(max-width: 700px) 100vw, 540px"
-              priority
-            />
+          <div className="relative" style={{ aspectRatio: "4/3", background: "var(--cream-dark)" }}>
+            {featured.cover_image && (
+              <Image
+                src={featured.cover_image}
+                alt={featured.cover_image_alt}
+                fill
+                className="object-cover"
+                sizes="(max-width: 700px) 100vw, 540px"
+                priority
+              />
+            )}
           </div>
           <div style={{ padding: "36px 32px" }}>
             <span
@@ -239,14 +251,16 @@ export default function BlogPage() {
               className="rounded-[16px] overflow-hidden group hover:-translate-y-1 hover:shadow-lg transition-all"
               style={{ background: "var(--white)", border: "1px solid var(--cream-dark)" }}
             >
-              <div className="relative" style={{ aspectRatio: "16/9" }}>
-                <Image
-                  src={post.cover_image}
-                  alt={post.cover_image_alt}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 700px) 100vw, 340px"
-                />
+              <div className="relative" style={{ aspectRatio: "16/9", background: "var(--cream-dark)" }}>
+                {post.cover_image && (
+                  <Image
+                    src={post.cover_image}
+                    alt={post.cover_image_alt}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 700px) 100vw, 340px"
+                  />
+                )}
               </div>
               <div className="p-4">
                 <p className="mb-1" style={{ fontSize: 11, color: "var(--ink-faint)" }}>{post.date}</p>

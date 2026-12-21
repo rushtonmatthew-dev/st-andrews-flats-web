@@ -3,6 +3,7 @@
 Weekly blog generator for standrewsflats.uk
 - Reads the market intel report as the data source
 - Scans existing posts so it never repeats an audience/angle combo
+- Reads blog-performance.json (Search Console data) and favours audiences/topics that perform best
 - Calls Claude to write a fresh, SEO-optimised post
 - Writes a Next.js App Router page.tsx into app/blog/<slug>/
 - Updates the blog index (app/blog/page.tsx) with the new post entry
@@ -20,6 +21,7 @@ from pathlib import Path
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT  = Path(__file__).parent.parent
 INTEL_FILE = Path(__file__).parent / "market-intel.md"
+PERFORMANCE_FILE = Path(__file__).parent / "blog-performance.json"
 BLOG_DIR   = REPO_ROOT / "app" / "blog"
 IMAGES_DIR = REPO_ROOT / "public" / "images" / "blog"
 
@@ -40,6 +42,9 @@ AUDIENCE_ANGLE_MATRIX = [
     ("care-experienced students",           "rights and legal protections"),
     ("students on a tight budget",          "cost comparison and budgeting"),
     ("final-year students",                 "practical how-to guide"),
+    # Added from search performance: parents are the best-performing audience
+    ("parents of prospective students",     "practical how-to guide"),
+    ("parents of prospective students",     "investigative deep dive"),
 ]
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -92,10 +97,41 @@ def get_existing_posts() -> list[dict]:
     return posts
 
 
-def pick_next_combo(existing_posts: list[dict]) -> tuple[str, str]:
+def load_performance() -> dict:
+    if not PERFORMANCE_FILE.exists():
+        return {}
+    return json.loads(PERFORMANCE_FILE.read_text(encoding="utf-8"))
+
+
+def audience_clicks(perf: dict) -> dict[str, int]:
+    scores: dict[str, int] = {}
+    for page in perf.get("blog_pages", []):
+        if page.get("audience"):
+            scores[page["audience"]] = scores.get(page["audience"], 0) + page.get("clicks", 0)
+    return scores
+
+
+def performance_summary(perf: dict) -> str:
+    if not perf:
+        return "No search performance data available."
+    pages = sorted(perf.get("blog_pages", []), key=lambda p: p["clicks"], reverse=True)
+    lines = [
+        f"- {p['slug']}: {p['clicks']} clicks, {p['impressions']} impressions"
+        for p in pages
+    ]
+    lines += [f"- Takeaway: {t}" for t in perf.get("takeaways", [])]
+    return f"Source: {perf.get('source', '?')} (captured {perf.get('captured', '?')})\n" + "\n".join(lines)
+
+
+def pick_next_combo(existing_posts: list[dict], perf: dict | None = None) -> tuple[str, str]:
     used = {(p.get("audience", ""), p.get("angle", "")) for p in existing_posts}
 
-    for audience, angle in AUDIENCE_ANGLE_MATRIX:
+    # Popularity rule: among unused combos, prefer audiences with the most search clicks.
+    # sorted() is stable, so matrix order still breaks ties.
+    scores = audience_clicks(perf or {})
+    ranked = sorted(AUDIENCE_ANGLE_MATRIX, key=lambda c: -scores.get(c[0], 0))
+
+    for audience, angle in ranked:
         if (audience, angle) not in used:
             return audience, angle
 
@@ -111,7 +147,8 @@ def slugify(title: str) -> str:
     return title[:80]
 
 
-def build_prompt(intel: str, existing_posts: list[dict], audience: str, angle: str) -> str:
+def build_prompt(intel: str, existing_posts: list[dict], audience: str, angle: str,
+                 perf_summary: str = "No search performance data available.") -> str:
     existing_summary = "\n".join(
         f"- \"{p.get('title', p['slug'])}\" (audience: {p.get('audience','?')}, angle: {p.get('angle','?')})"
         for p in existing_posts
@@ -142,6 +179,15 @@ H1, at least two H2s, and the opening paragraph. Do not keyword-stuff.
 5. End every post with a call to action linking to https://www.standrewsflats.uk
 6. Do NOT repeat topics already covered. Posts already published:
 {existing_summary}
+7. **Popularity rule:** orient the post around what is comparatively popular in search. \
+Study the Search Performance data below and borrow what is working: the same reader \
+concerns, the same "guide" style title framing, and the practical/cost angles that earn \
+clicks. Choose a topic that is NEW (rule 6) but sits close to the best performers. \
+Do not copy a title or repeat a covered topic, and do not cite these numbers in the post.
+
+## Search Performance (existing blog pages, best first)
+
+{perf_summary}
 
 ## Output format
 
@@ -193,10 +239,11 @@ def _call_claude_with_retry(client: "anthropic.Anthropic", prompt: str, max_atte
             time.sleep(wait)
 
 
-def generate_post(audience: str, angle: str, intel: str, existing_posts: list[dict]) -> dict:
+def generate_post(audience: str, angle: str, intel: str, existing_posts: list[dict],
+                  perf: dict | None = None) -> dict:
     client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from env
 
-    prompt = build_prompt(intel, existing_posts, audience, angle)
+    prompt = build_prompt(intel, existing_posts, audience, angle, performance_summary(perf or {}))
 
     print(f"Calling Claude API for: [{audience}] / [{angle}]...")
 
@@ -419,12 +466,13 @@ def main():
 
     intel           = read_intel()
     existing_posts  = get_existing_posts()
-    audience, angle = pick_next_combo(existing_posts)
+    perf            = load_performance()
+    audience, angle = pick_next_combo(existing_posts, perf)
 
     print(f"Existing posts found: {len(existing_posts)}")
     print(f"Selected combo → audience: [{audience}] | angle: [{angle}]")
 
-    post = generate_post(audience, angle, intel, existing_posts)
+    post = generate_post(audience, angle, intel, existing_posts, perf)
     _, cover_image = write_post(post, published_date)
     update_blog_index(post, published_date, cover_image)
 
