@@ -1,20 +1,23 @@
 {
-  "source": "Google Search Console, Top pages (top 10 of 14 pages shown)",
+  "source": "Google Search Console, Performance > Pages, web search, 16 months (11 Apr 2026 to 19 Dec 2026), all 14 pages",
   "captured": "2026-12-21",
-  "notes": "Update this file whenever fresh Search Console numbers are available. generate-blog.py reads it to weight topics toward what is comparatively popular.",
+  "notes": "Update this file whenever fresh Search Console numbers are available (use the 16 months range so figures stay comparable). generate-blog.py reads it to weight topics toward what is comparatively popular.",
   "blog_pages": [
     { "slug": "parents-guide-student-housing",                               "clicks": 21, "impressions": 1097, "audience": "parents of prospective students", "angle": "practical how-to guide" },
     { "slug": "st-andrews-student-housing-costs-parents-budget-guide",       "clicks": 6,  "impressions": 662,  "audience": "parents of prospective students", "angle": "cost comparison and budgeting" },
     { "slug": "how-to-find-private-accommodation-st-andrews-postgraduate",   "clicks": 3,  "impressions": 154,  "audience": "postgraduate students",           "angle": "practical how-to guide" },
     { "slug": "best-streets-st-andrews",                                     "clicks": 2,  "impressions": 44,   "audience": "",                                "angle": "" },
     { "slug": "commuting-students-st-andrews-legal-rights",                  "clicks": 1,  "impressions": 85,   "audience": "students considering commuting", "angle": "rights and legal protections" },
-    { "slug": "student-renter-legal-rights-st-andrews-parents-guide",        "clicks": 1,  "impressions": 45,   "audience": "parents of prospective students", "angle": "rights and legal protections" }
+    { "slug": "student-renter-legal-rights-st-andrews-parents-guide",        "clicks": 1,  "impressions": 45,   "audience": "parents of prospective students", "angle": "rights and legal protections" },
+    { "slug": "international-student-rights",                                "clicks": 0,  "impressions": 8,    "audience": "international students",          "angle": "rights and legal protections" },
+    { "slug": "st-andrews-rental-scams",                                     "clicks": 0,  "impressions": 6,    "audience": "",                                "angle": "" }
   ],
   "takeaways": [
     "Parent-focused posts earn about 82% of all blog clicks (28 of 34) and most impressions.",
     "'Guide' framed titles ('parents guide', 'complete budget guide') are the strongest performers.",
-    "Cost and budget content gets the second-highest impressions (662) for parents.",
-    "Postgraduate how-to content converts well relative to its impressions (about 1.9% CTR).",
-    "Legal rights posts get impressions but few clicks (about 1 to 1.2% CTR): lead with practical or cost framing."
+    "Cost and budget content gets the second-highest impressions (662) for parents, and all 6 of its clicks came in the last 3 months.",
+    "Postgraduate how-to content converts well relative to its impressions (about 1.9% CTR) but has had little traffic in the last 3 months.",
+    "Legal rights posts get impressions but few clicks (about 1 to 1.2% CTR): lead with practical or cost framing.",
+    "International student and scams posts have almost no search visibility (under 10 impressions each)."
   ]
 }
