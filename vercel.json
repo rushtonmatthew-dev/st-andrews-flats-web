@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "marketing-weekly-report": {
+      "schedule": "0 8 * * 1",
+      "path": "/api/marketing/weekly-report",
+      "requestMethod": "GET"
+    }
+  }
+}

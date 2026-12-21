@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import SiteNav from "@/components/SiteNav";
+import AttributionCapture from "@/components/AttributionCapture";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -31,6 +32,7 @@ export default function RootLayout({
         <meta name="twitter:image" content="https://www.standrewsflats.uk/images/site/og-image.png" />
       </head>
       <body>
+        <AttributionCapture />
         <SiteNav />
         {children}
         <footer style={{ background: "var(--ink)" }} className="py-14 px-8">

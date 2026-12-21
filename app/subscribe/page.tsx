@@ -27,7 +27,14 @@ function SubscribeForm() {
     setStatus("loading");
     setErrorMsg("");
 
+    let attribution = null;
+    try {
+      const stored = localStorage.getItem("sf_attribution");
+      attribution = stored ? JSON.parse(stored) : null;
+    } catch {}
+
     const payload = {
+      attribution,
       email,
       sub_type: subType,
       max_price: maxPrice ? parseInt(maxPrice) : null,

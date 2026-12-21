@@ -11,6 +11,18 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
+  const attr = (body.attribution ?? {}) as Record<string, unknown>;
+  const clean = (v: unknown) =>
+    typeof v === "string" && v.trim() ? v.trim().slice(0, 200) : null;
+  const attribution = {
+    utm_source: clean(attr.utm_source),
+    utm_medium: clean(attr.utm_medium),
+    utm_campaign: clean(attr.utm_campaign),
+    utm_content: clean(attr.utm_content),
+    referrer_host: clean(attr.referrer_host),
+    landing_path: clean(attr.landing_path),
+  };
+
   const { email, sub_type, max_price, min_bedrooms, max_bedrooms } = body as {
     email?: string;
     sub_type?: string;
@@ -66,6 +78,7 @@ export async function POST(req: NextRequest) {
       max_bedrooms: max_bedrooms ?? null,
       confirm_token: confirmToken,
       unsubscribe_token: unsubscribeToken,
+      ...attribution,
     });
 
     if (error) {
