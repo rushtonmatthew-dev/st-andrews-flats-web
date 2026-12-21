@@ -33,7 +33,7 @@ export async function GET(request: Request) {
 
   // 1. New-listing posts
   const now = Date.now();
-  const earliest = new Date(now - 7 * 86400_000).toISOString();
+  const earliest = new Date(now - 2 * 86400_000).toISOString();
   const latest = new Date(now - DELAY_HOURS * 3600_000).toISOString();
   const { data: listings } = await db
     .from("seen_listings")

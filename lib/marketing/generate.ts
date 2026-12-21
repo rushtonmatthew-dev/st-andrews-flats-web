@@ -8,6 +8,7 @@ export type Listing = {
   price: string | null;
   bedrooms: string | null;
   scraper_name: string | null;
+  first_seen_at: string;
 };
 
 export type Draft = {
@@ -61,12 +62,20 @@ async function draft(userPrompt: string): Promise<Draft> {
   return d;
 }
 
+function ageText(iso: string) {
+  const h = Math.round((Date.now() - new Date(iso).getTime()) / 3600_000);
+  if (h < 24) return `about ${h} hours ago`;
+  const d = Math.round(h / 24);
+  return `about ${d} day${d === 1 ? "" : "s"} ago`;
+}
+
 export function draftListingPost(l: Listing, channel: "instagram" | "facebook") {
   return draft(
     `Write a "new listing just landed" post for ${channel}.\n` +
       `Listing details (only facts you may use):\n` +
       `- Title: ${l.title ?? "unknown"}\n- Price: ${l.price ?? "not stated"}\n- Description/bedrooms: ${l.bedrooms ?? "not stated"}\n- Source site: ${l.scraper_name ?? "unknown"}\n` +
-      `Angle: this appeared a few hours ago; subscribers to our alerts saw it first.`
+      `- First seen by our scraper: ${ageText(l.first_seen_at)}\n` +
+      `Use that exact timing; never say "a few hours ago" unless it is true. Do not claim subscribers saw it "first" or "within moments"; you can say it went out as an alert to subscribers.`
   );
 }
 
