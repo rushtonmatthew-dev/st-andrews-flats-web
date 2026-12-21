@@ -5,6 +5,11 @@
       "schedule": "0 8 * * 1",
       "path": "/api/marketing/weekly-report",
       "requestMethod": "GET"
+    },
+    "marketing-generate": {
+      "schedule": "0 */2 * * *",
+      "path": "/api/marketing/generate",
+      "requestMethod": "GET"
     }
   }
 }
