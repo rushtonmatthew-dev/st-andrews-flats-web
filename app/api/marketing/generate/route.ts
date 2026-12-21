@@ -55,7 +55,7 @@ export async function GET(request: Request) {
         const d = await draftListingPost(l, channel);
         const campaign = `listing-${channel}`;
         const link = `${SITE}/subscribe?utm_source=${channel}&utm_medium=social&utm_campaign=${campaign}`;
-        await db.from("marketing_posts").insert({
+        const ins = await db.from("marketing_posts").insert({
           channel,
           kind: "listing",
           content: fullText(d, channel, link),
@@ -64,9 +64,11 @@ export async function GET(request: Request) {
           utm_campaign: campaign,
           status: "draft",
         });
+        if (ins.error) throw new Error(`insert: ${ins.error.message}`);
         created.push(`listing/${channel}`);
       } catch (e) {
         errors.push(`listing/${channel}: ${(e as Error).message}`);
+        console.error("marketing listing draft failed", channel, e);
       }
     }
   }
@@ -94,7 +96,7 @@ export async function GET(request: Request) {
         const d = await draftBoosterPost(topic, channel, recent);
         const campaign = `booster-${channel}`;
         const link = `${SITE}/subscribe?utm_source=${channel}&utm_medium=social&utm_campaign=${campaign}`;
-        await db.from("marketing_posts").insert({
+        const ins = await db.from("marketing_posts").insert({
           channel,
           kind: "booster",
           content: fullText(d, channel, link),
@@ -102,12 +104,15 @@ export async function GET(request: Request) {
           utm_campaign: campaign,
           status: "draft",
         });
+        if (ins.error) throw new Error(`insert: ${ins.error.message}`);
         created.push(`booster/${channel}`);
       } catch (e) {
         errors.push(`booster/${channel}: ${(e as Error).message}`);
+        console.error("marketing booster draft failed", channel, e);
       }
     }
   }
 
+  console.log("marketing generate", JSON.stringify({ created, errors, listings: (listings ?? []).length }));
   return Response.json({ created, errors });
 }
