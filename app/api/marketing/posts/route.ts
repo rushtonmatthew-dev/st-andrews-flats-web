@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   if (!authed(searchParams.get("key"))) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const { data, error } = await getSupabase()
     .from("marketing_posts")
-    .select("id, channel, kind, content, image_url, listing_url, status, created_at, posted_at")
+    .select("id, channel, kind, content, image_url, listing_url, status, created_at, posted_at, error")
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) return Response.json({ error: "Database error" }, { status: 500 });

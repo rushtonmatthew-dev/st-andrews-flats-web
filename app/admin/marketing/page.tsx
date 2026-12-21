@@ -13,6 +13,7 @@ type Post = {
   status: string;
   created_at: string;
   posted_at: string | null;
+  error: string | null;
 };
 
 function Queue() {
@@ -50,7 +51,7 @@ function Queue() {
       <p className="text-sm mb-4 opacity-70">Drafts wait here until you approve them. Nothing publishes automatically yet.</p>
       {err && <p className="mb-4 text-red-700">{err}</p>}
       <div className="mb-4 flex gap-2">
-        {["draft", "approved", "rejected", "all"].map((f) => (
+        {["draft", "approved", "posted", "failed", "rejected", "all"].map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
@@ -82,6 +83,7 @@ function Queue() {
                 onChange={(e) => setEdits({ ...edits, [p.id]: e.target.value })}
               />
             </div>
+            {p.error && <p className="mt-2 text-xs text-red-700">Error: {p.error}</p>}
             {p.listing_url && (
               <a href={p.listing_url} target="_blank" rel="noreferrer" className="mt-2 block truncate text-xs underline">
                 {p.listing_url}
